@@ -1,0 +1,69 @@
+# Installs husub the way a person does, on a real Windows and a real Linux, and has each browser make subtitles with it.
+# It is started by hand, because it takes half an hour and depends on other people's servers.
+name: Trial
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  person:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      STEP: bash .github/trial/trial.sh
+      # As in release.yml.
+      TRANSCRIBE_CMAKE_ARGS: -DGGML_NATIVE=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: helper
+      - name: Get the programs husub needs, the way it advises
+        run: $STEP get_programs
+      # Not at the same time as those, because winget can fail then.
+      - name: Get Ollama, while the rest goes on
+        run: $STEP start get_ollama
+      - name: Build husub
+        run: cargo build --release --locked --manifest-path helper/Cargo.toml
+      - name: Get a video that needs no YouTube
+        run: $STEP get_video
+      - name: husub install
+        run: $STEP install
+      # Whatever goes wrong from here on, the other steps can still work.
+      - name: Claude and Codex, not signed in
+        if: ${{ !cancelled() }}
+        run: $STEP makers
+      - name: husub translator ollama
+        if: ${{ !cancelled() }}
+        run: $STEP local_model
+      - name: husub sub
+        if: ${{ !cancelled() }}
+        run: $STEP subtitle
+      - name: Firefox
+        if: ${{ !cancelled() }}
+        run: $STEP browser firefox
+      - name: Chrome
+        if: ${{ !cancelled() }}
+        run: $STEP browser chrome
+      - name: Edge
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: $STEP browser edge
+      - name: Nothing keeps running
+        if: ${{ !cancelled() }}
+        run: $STEP quiet
+      - name: husub remove
+        if: ${{ !cancelled() }}
+        run: $STEP remove

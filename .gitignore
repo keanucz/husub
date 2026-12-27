@@ -1,0 +1,6 @@
+__pycache__/
+*.srt
+.DS_Store
+helper/target/
+extension/dist/
+web-ext-artifacts/

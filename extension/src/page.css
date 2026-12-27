@@ -1,0 +1,118 @@
+/* The button. YouTube's own .ytp-button gives it its size and the shade under the pointer. */
+.hsb-button .hsb-icon {
+  display: block;
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  padding: 8px 12px;
+  fill: #fff;
+}
+
+.hsb-outline {
+  clip-path: inset(0 0 0 var(--made));
+}
+
+.hsb-solid {
+  clip-path: inset(0 calc(100% - var(--made)) 0 0);
+}
+
+.hsb-outline,
+.hsb-solid {
+  transition: clip-path 0.4s;
+}
+
+.hsb-alarm {
+  display: none;
+  fill: #e1002d;
+}
+
+.hsb-button[data-state='failed'] .hsb-alarm {
+  display: block;
+}
+
+/* Everything over the video. It covers the player, so that sizes can follow the player's height. */
+.hsb-layer {
+  --text: 4.4;
+  position: absolute;
+  z-index: 60;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.hsb-layer[data-size='small'] {
+  --text: 3.5;
+}
+
+.hsb-layer[data-size='large'] {
+  --text: 5.6;
+}
+
+/* Clear of the controls and of the labels above them, or near the edge when the controls are hidden. */
+.hsb-place {
+  position: absolute;
+  right: 10%;
+  bottom: max(12cqh, 104px);
+  left: 10%;
+  color: #fff;
+  font: max(13px, min(var(--text) * 1cqh, var(--text) * 0.7cqw)) / normal 'YouTube Noto', Roboto, Arial, Helvetica,
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ytp-autohide .hsb-place {
+  bottom: 5cqh;
+}
+
+/* Every line of the text gets a box of its own width, like YouTube's subtitles. The boxes only touch without a gap or an
+   overlap at the font's own line height, and without padding above and below. */
+.hsb-caption {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.3em;
+  background: rgb(8 8 8 / 75%);
+  white-space: pre-wrap;
+}
+
+.hsb-message {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 60%);
+  font-size: clamp(13px, 1.8cqh, 20px);
+  font-weight: 500;
+}
+
+.hsb-caption:empty {
+  display: none;
+}
+
+/* Not hidden, because screen readers only read out what is added to something they already know. */
+.hsb-message:empty {
+  padding: 0;
+}
+
+/* The same as the labels of YouTube's own buttons. */
+.hsb-label {
+  position: absolute;
+  width: max-content;
+  max-width: 300px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 30%);
+  color: #eee;
+  font: 500 13px/15px 'YouTube Noto', Roboto, Arial, Helvetica, sans-serif;
+  text-shadow: 0 0 2px #000;
+  transform: translateX(-50%);
+}
+
+.hsb-label[hidden],
+.ytp-autohide .hsb-label,
+#movie_player[data-husub='on'] .ytp-caption-window-container {
+  display: none;
+}

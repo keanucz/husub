@@ -1,0 +1,71 @@
+# Every test and lint, on each system that husub is for.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test 'tests/*.test.mjs'
+      - run: node build.mjs
+      - run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --self-hosted --warnings-as-errors
+
+  helper:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Macs cost ten times as much as Linux, unless the repository is public.
+        os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      # GitHub's machines have different processors. Without this, the speech recognition would be built for the one it is
+      # built on, and the next run could get it from the cache on another one that cannot run it.
+      TRANSCRIBE_CMAKE_ARGS: -DGGML_NATIVE=OFF
+    defaults:
+      run:
+        shell: bash
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tests use the real one.
+      - name: Get ffmpeg
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update && sudo apt-get install --yes ffmpeg ;;
+            Windows) choco install ffmpeg --yes --no-progress ;;
+            macOS) brew install ffmpeg ;;
+          esac
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: helper
+          env-vars: TRANSCRIBE_CMAKE_ARGS
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      # It fails if a part has come without its licence. Otherwise only the next release would show that.
+      - run: node ../scripts/licences.mjs > /dev/null

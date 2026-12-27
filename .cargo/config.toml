@@ -1,0 +1,4 @@
+# In this folder and not in helper/, so that cargo also finds it with --manifest-path helper/Cargo.toml.
+[env]
+# The oldest macOS that husub is for. Without this, the speech recognition would be built for the newest one only.
+MACOSX_DEPLOYMENT_TARGET = "14.0"

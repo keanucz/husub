@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>husub</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+    <script src="offers.js" defer></script>
+    <script src="others.js" defer></script>
+    <script src="translator.js" defer></script>
+  </head>
+  <body>
+    <button id="switch" class="row" type="button" role="switch" aria-checked="false" aria-describedby="text" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill-rule="evenodd" d="M3 3H21a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 5V19H21V5ZM6 8H9a1 1 0 0 1 0 2H7v1h1.5a1 1 0 0 1 0 2H7v1h2a1 1 0 0 1 0 2H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM12 9A1 1 0 0 1 13.77 8.36L17 12.24V9a1 1 0 0 1 2 0v6a1 1 0 0 1-1.77.64L14 11.76V15a1 1 0 0 1-2 0Z"/>
+      </svg>
+      <span class="name">English subtitles</span>
+      <span class="track"></span>
+    </button>
+    <p id="text" class="news" role="status"></p>
+    <progress id="bar" aria-label="Parts ready" hidden></progress>
+    <div class="row">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5.5H14M8.5 3V5.5M11.5 5.5C10.5 9.5 7 13 3.5 14.5M5.5 9C6.5 11.5 9 13.5 11 14.5M12.5 21 17 11 21.5 21M14.3 17.5H19.7"/>
+      </svg>
+      <label class="name" for="translator">Translated by</label>
+      <span class="menu"><select id="translator" aria-describedby="news" disabled></select></span>
+    </div>
+    <form id="server" class="form" hidden>
+      <input id="address" type="text" aria-label="Address of the server" placeholder="localhost:1234" autocomplete="off" spellcheck="false" required>
+      <input id="key" type="password" aria-label="Key, if it needs one" placeholder="Key, if it needs one" autocomplete="off">
+      <button id="use" class="action">Use</button>
+    </form>
+    <div id="account" class="form" hidden>
+      <code id="command"></code>
+      <button id="copy" class="action" type="button" aria-describedby="command">Copy</button>
+    </div>
+    <p id="news" class="news" role="status"></p>
+    <a id="help" class="news" target="_blank" hidden>How to install it</a>
+    <button id="take-over" class="row" type="button" role="switch" aria-checked="true" aria-describedby="others" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8H19M15 4 19 8 15 12M20 16H5M9 12 5 16 9 20"/>
+      </svg>
+      <span class="name">Others may take over</span>
+      <span class="track"></span>
+    </button>
+    <p id="others" class="news" hidden></p>
+    <fieldset class="row">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 5a1 1 0 0 1 1-1h11a1 1 0 0 1 0 2H9.5v13a1 1 0 0 1-2 0V6H3a1 1 0 0 1-1-1ZM13 12a1 1 0 0 1 1-1h7a1 1 0 0 1 0 2h-2.5v6a1 1 0 0 1-2 0v-6H14a1 1 0 0 1-1-1Z"/>
+      </svg>
+      <legend class="name">Text size</legend>
+      <span class="sizes">
+        <label title="Small"><input id="small" type="radio" name="size" aria-label="Small"><span>A</span></label>
+        <label title="Medium"><input id="medium" type="radio" name="size" aria-label="Medium"><span>A</span></label>
+        <label title="Large"><input id="large" type="radio" name="size" aria-label="Large"><span>A</span></label>
+      </span>
+    </fieldset>
+  </body>
+</html>
